@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Special Message For You 💖</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0010;
+    font-family: 'Quicksand', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+    cursor: default;
+  }
+
+  /* ========== INTRO SCREEN ========== */
+  #intro {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #2a0040 0%, #0a0010 70%);
+    z-index: 1000;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  #intro.fade-out { opacity: 0; pointer-events: none; transform: scale(1.05); }
+
+  .envelope {
+    font-size: 90px;
+    animation: float 2.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px #ff6ec7);
+    margin-bottom: 28px;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-18px) rotate(3deg); }
+  }
+
+  .intro-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 0 30px #ff6ec7;
+    margin-bottom: 10px;
+  }
+  .intro-sub {
+    color: #ddb8ff;
+    font-size: 1.1rem;
+    margin-bottom: 40px;
+    letter-spacing: 0.08em;
+  }
+
+  .open-btn {
+    background: linear-gradient(135deg, #ff6ec7, #9b5de5);
+    border: none; border-radius: 50px;
+    padding: 16px 48px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.2rem; font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 0 30px #ff6ec788, 0 4px 20px rgba(0,0,0,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .open-btn:hover { transform: scale(1.07); box-shadow: 0 0 50px #ff6ec7cc, 0 4px 30px rgba(0,0,0,0.5); }
+  .open-btn:active { transform: scale(0.97); }
+
+  /* ========== CANVAS GLITTER ========== */
+  #glitter-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ========== MAIN PAGE ========== */
+  #main-page {
+    display: none;
+    position: relative;
+    z-index: 2;
+    padding: 40px 20px 80px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  /* ========== HEADER ========== */
+  .header {
+    text-align: center;
+    padding: 60px 20px 40px;
+  }
+  .header-emoji { font-size: 70px; display: block; margin-bottom: 16px; }
+  .main-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.8rem, 9vw, 5rem);
+    background: linear-gradient(135deg, #ff6ec7, #ffe066, #9b5de5, #ff6ec7);
+    background-size: 300%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: titleShift 4s linear infinite;
+    text-shadow: none;
+    line-height: 1.15;
+  }
+  @keyframes titleShift { 0% { background-position:0% 50%; } 100% { background-position:300% 50%; } }
+
+  .subtitle {
+    color: #ddb8ff;
+    font-size: 1.15rem;
+    margin-top: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  .name-tag {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff6ec7, #9b5de5);
+    color: #fff;
+    font-family: 'Dancing Script', cursive;
+    font-size: 2rem;
+    padding: 6px 28px;
+    border-radius: 50px;
+    margin-top: 14px;
+    box-shadow: 0 0 20px #ff6ec755;
+  }
+
+  /* ========== SECTION CARD ========== */
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,110,199,0.25);
+    border-radius: 24px;
+    padding: 36px 32px;
+    margin: 28px 0;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,110,199,0.07) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .card-icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+  .card-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2rem;
+    color: #ff6ec7;
+    margin-bottom: 20px;
+  }
+
+  /* ========== MESSAGES ========== */
+  .message-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    margin-bottom: 18px;
+    opacity: 0; transform: translateX(-30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .message-item.revealed { opacity: 1; transform: translateX(0); }
+  .msg-bullet {
+    flex-shrink: 0;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff6ec7, #9b5de5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    box-shadow: 0 0 12px #ff6ec755;
+  }
+  .msg-text { color: #f0d9ff; font-size: 1.05rem; line-height: 1.65; padding-top: 6px; }
+
+  /* ========== PHOTOS ========== */
+  .photos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+  }
+  .photo-slot {
+    aspect-ratio: 1;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid rgba(255,110,199,0.4);
+    position: relative;
+    cursor: pointer;
+    background: rgba(255,255,255,0.04);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .photo-slot:hover { transform: scale(1.04); box-shadow: 0 0 20px #ff6ec755; }
+  .photo-slot img { width:100%; height:100%; object-fit:cover; }
+  .photo-slot .add-icon { font-size: 2rem; color: #9b5de5; }
+  .photo-slot .add-label { font-size: 0.75rem; color: #9b5de5; margin-top: 6px; }
+  #photo-input { display: none; }
+
+  .photo-frame {
+    position: relative;
+    border-radius: 16px; overflow: hidden;
+    animation: photoAppear 0.5s ease;
+  }
+  @keyframes photoAppear { from { opacity:0; transform:scale(0.8); } to { opacity:1; transform:scale(1); } }
+  .photo-frame img { width:100%; height:100%; object-fit:cover; display:block; }
+  .photo-remove {
+    position: absolute; top: 6px; right: 6px;
+    background: rgba(0,0,0,0.6); border:none; border-radius:50%;
+    width:26px; height:26px; color:#fff; cursor:pointer;
+    font-size:0.85rem; display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ========== COUNTDOWN ========== */
+  .bday-banner {
+    text-align: center;
+    padding: 30px;
+    background: linear-gradient(135deg, rgba(255,110,199,0.15), rgba(155,93,229,0.15));
+    border-radius: 20px;
+    border: 1px solid rgba(255,224,102,0.3);
+  }
+  .bday-banner-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.6rem, 5vw, 2.8rem);
+    color: #ffe066;
+    text-shadow: 0 0 20px #ffe06688;
+    line-height: 1.4;
+  }
+  .balloon-row { font-size: 2rem; margin: 10px 0; letter-spacing: 4px; }
+  .balloon-row span { display: inline-block; animation: balloonFloat var(--d, 2s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
+  @keyframes balloonFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+
+  /* ========== WISH ========== */
+  .wish-box {
+    text-align: center;
+    padding: 30px;
+  }
+  .wish-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    color: #fff;
+    line-height: 1.7;
+    text-shadow: 0 0 15px #ff6ec755;
+  }
+
+  /* ========== EDIT MODE ========== */
+  #edit-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(10,0,16,0.95);
+    border-top: 1px solid rgba(255,110,199,0.3);
+    padding: 12px 20px;
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    z-index: 900;
+  }
+  .edit-btn {
+    background: rgba(155,93,229,0.2); border: 1px solid #9b5de5;
+    color: #ddb8ff; border-radius: 20px;
+    padding: 8px 18px; font-family: 'Quicksand',sans-serif;
+    font-size: 0.9rem; cursor: pointer; transition: background 0.2s;
+  }
+  .edit-btn:hover { background: rgba(155,93,229,0.4); }
+  .edit-btn.primary { background: linear-gradient(135deg,#ff6ec7,#9b5de5); border:none; color:#fff; }
+
+  /* Modal */
+  #edit-modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); z-index: 950;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  #edit-modal.open { display: flex; }
+  .modal-box {
+    background: #180028; border: 1px solid rgba(255,110,199,0.4);
+    border-radius: 20px; padding: 32px; max-width: 560px; width: 100%;
+    max-height: 85vh; overflow-y: auto;
+  }
+  .modal-title { color: #ff6ec7; font-family: 'Dancing Script',cursive; font-size: 1.8rem; margin-bottom: 20px; }
+  .modal-label { color: #ddb8ff; font-size: 0.9rem; margin-bottom: 6px; display: block; }
+  .modal-input, .modal-textarea {
+    width: 100%; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,110,199,0.3); border-radius: 10px;
+    color: #fff; font-family: 'Quicksand',sans-serif; font-size: 1rem;
+    padding: 10px 14px; margin-bottom: 16px; resize: vertical;
+  }
+  .modal-input:focus, .modal-textarea:focus { outline: none; border-color: #ff6ec7; }
+  .modal-textarea { min-height: 100px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+  .modal-close { background: rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:10px; padding:8px 20px; cursor:pointer; font-family:'Quicksand',sans-serif; }
+  .modal-save { background: linear-gradient(135deg,#ff6ec7,#9b5de5); border:none; color:#fff; border-radius:10px; padding:8px 24px; cursor:pointer; font-family:'Quicksand',sans-serif; font-weight:600; }
+
+  /* Share hint */
+  .share-note {
+    text-align: center; color: #7a5f99; font-size: 0.85rem;
+    padding: 20px 0 100px;
+  }
+  .share-note a { color: #9b5de5; }
+
+  /* Cursor sparkle trail */
+  .cursor-spark {
+    position: fixed; pointer-events: none; z-index: 9999;
+    border-radius: 50%; animation: sparkFade 0.7s ease forwards;
+  }
+  @keyframes sparkFade {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CANVAS -->
+<canvas id="glitter-canvas"></canvas>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="envelope">💌</div>
+  <h1 class="intro-title">Someone sent you<br>a special message…</h1>
+  <p class="intro-sub">Tap to open it ✨</p>
+  <button class="open-btn" onclick="openMessage()">Open My Message 💖</button>
+</div>
+
+<!-- MAIN PAGE -->
+<div id="main-page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="header-emoji">🎂✨🎉</span>
+    <h1 class="main-title" id="main-title">Happy Birthday!</h1>
+    <p class="subtitle" id="subtitle">This message was made just for you</p>
+    <div class="name-tag" id="name-tag">My Dearest Friend 💖</div>
+  </div>
+
+  <!-- BIRTHDAY BANNER -->
+  <div class="card">
+    <div class="bday-banner">
+      <div class="balloon-row">
+        <span style="--d:2.1s;--dl:0s">🎈</span>
+        <span style="--d:2.4s;--dl:0.2s">🎊</span>
+        <span style="--d:2s;--dl:0.4s">🎂</span>
+        <span style="--d:2.6s;--dl:0.1s">🎊</span>
+        <span style="--d:2.2s;--dl:0.3s">🎈</span>
+      </div>
+      <p class="bday-banner-text" id="bday-text">
+        Today is YOUR day and I want you to know<br>
+        just how incredibly special you are to me! 🥂
+      </p>
+      <div class="balloon-row" style="margin-top:12px">
+        <span style="--d:2.3s;--dl:0.2s">⭐</span>
+        <span style="--d:2s;--dl:0s">💫</span>
+        <span style="--d:2.5s;--dl:0.4s">✨</span>
+        <span style="--d:2.1s;--dl:0.1s">💫</span>
+        <span style="--d:2.4s;--dl:0.3s">⭐</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- THINGS I LOVE -->
+  <div class="card">
+    <span class="card-icon">💖</span>
+    <div class="card-title">All the things I love about you…</div>
+    <div id="messages-list">
+      <!-- generated by JS -->
+    </div>
+  </div>
+
+  <!-- PHOTOS -->
+  <div class="card">
+    <span class="card-icon">📸</span>
+    <div class="card-title">Our Moments Together</div>
+    <p style="color:#9b89bb;font-size:0.9rem;margin-bottom:16px;">Add your favourite photos together! (Tap the + to add)</p>
+    <div class="photos-grid" id="photos-grid">
+      <div class="photo-slot" onclick="document.getElementById('photo-input').click()">
+        <div class="add-icon">➕</div>
+        <div class="add-label">Add a photo</div>
+      </div>
+    </div>
+    <input type="file" id="photo-input" accept="image/*" multiple onchange="addPhotos(this)">
+  </div>
+
+  <!-- WISH -->
+  <div class="card">
+    <div class="wish-box">
+      <p style="font-size:3rem;margin-bottom:14px">🌟💕🌟</p>
+      <p class="wish-text" id="wish-text">
+        On this beautiful day I wish you all the happiness<br>
+        in the world. May every dream you have come true<br>
+        and may you always know how deeply loved you are.<br><br>
+        Happy Birthday & Congratulations! 🎉
+      </p>
+    </div>
+  </div>
+
+  <div class="share-note">
+    To share this page: save the file & send it, or open it in a browser and share the link 💌
+  </div>
+</div>
+
+<!-- EDIT BAR -->
+<div id="edit-bar" style="display:none">
+  <button class="edit-btn" onclick="openModal('name')">✏️ Name & Title</button>
+  <button class="edit-btn" onclick="openModal('messages')">💬 Love Notes</button>
+  <button class="edit-btn" onclick="openModal('wish')">🌟 Final Wish</button>
+  <button class="edit-btn primary" onclick="alert('Save this HTML file and send it to your person! 💖')">📤 Share Tips</button>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="edit-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">Edit</div>
+    <div id="modal-content"></div>
+    <div class="modal-actions">
+      <button class="modal-close" onclick="closeModal()">Cancel</button>
+      <button class="modal-save" onclick="saveModal()">Save ✨</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+let state = {
+  name: 'My Sweet Man Rahim 💖',
+  mainTitle: 'Happy Birthday!',
+  subtitle: 'This message was made just for you',
+  bdayText: "Today is YOUR day and I want you to know\njust how incredibly special you are to me! 🥂",
+  messages: [
+    { icon: '💛', text: 'Your laugh is absolutely contagious — it lights up every single room you walk into.' },
+    { icon: '🌸', text: 'The way you always know the perfect thing to say makes everything better.' },
+    { icon: '💪', text: 'I am in awe of your strength and courage — you inspire me every single day.' },
+    { icon: '🌈', text: 'You make the world so much more colorful, vibrant, and beautiful just by being in it.' },
+    { icon: '🤗', text: 'Your kindness and generosity are truly one of a kind. I am so lucky to have you.' },
+    { icon: '⭐', text: 'You have accomplished so much and I am beyond proud of everything you are.' },
+    { icon: '🦋', text: 'Knowing you is one of the greatest gifts life has ever given me.' },
+  ],
+  wishText: 'On this beautiful day I wish you all the happiness\nin the world. May every dream you have come true\nand may you always know how deeply loved you are.\n\nHappy Birthday & Congratulations! 🎉'
+};
+
+let currentModal = null;
+let photos = [];
+
+// ============ RENDER ============
+function renderMessages() {
+  const list = document.getElementById('messages-list');
+  list.innerHTML = state.messages.map((m, i) => `
+    <div class="message-item" id="msg-${i}">
+      <div class="msg-bullet">${m.icon}</div>
+      <p class="msg-text">${m.text}</p>
+    </div>
+  `).join('');
+  // Stagger reveal
+  state.messages.forEach((_, i) => {
+    setTimeout(() => {
+      const el = document.getElementById(`msg-${i}`);
+      if (el) el.classList.add('revealed');
+    }, 200 + i * 180);
+  });
+}
+
+function applyState() {
+  document.getElementById('main-title').textContent = state.mainTitle;
+  document.getElementById('subtitle').textContent = state.subtitle;
+  document.getElementById('name-tag').textContent = state.name;
+  document.getElementById('bday-text').innerHTML = state.bdayText.replace(/\n/g, '<br>');
+  document.getElementById('wish-text').innerHTML = state.wishText.replace(/\n/g, '<br>');
+  renderMessages();
+}
+
+// ============ INTRO ============
+function openMessage() {
+  document.getElementById('intro').classList.add('fade-out');
+  setTimeout(() => {
+    document.getElementById('intro').style.display = 'none';
+    document.getElementById('main-page').style.display = 'block';
+    document.getElementById('edit-bar').style.display = 'flex';
+    applyState();
+    startGlitter();
+    burst(window.innerWidth/2, window.innerHeight/2);
+  }, 800);
+}
+
+// ============ GLITTER ============
+const canvas = document.getElementById('glitter-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let glitterActive = false;
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+class Particle {
+  constructor(x, y, burst) {
+    this.x = x ?? Math.random() * canvas.width;
+    this.y = y ?? Math.random() * canvas.height;
+    this.size = Math.random() * (burst ? 6 : 3) + (burst ? 2 : 1);
+    this.speedX = (Math.random() - 0.5) * (burst ? 6 : 1.5);
+    this.speedY = burst ? (Math.random() - 0.5) * 6 : (Math.random() * -2 - 0.5);
+    this.gravity = burst ? 0.15 : 0.02;
+    this.life = 1;
+    this.decay = Math.random() * 0.015 + (burst ? 0.015 : 0.005);
+    const hues = [300, 320, 280, 50, 200];
+    this.hue = hues[Math.floor(Math.random() * hues.length)];
+    this.shape = Math.random() > 0.5 ? 'circle' : 'star';
+    this.rotation = Math.random() * Math.PI * 2;
+    this.rotSpeed = (Math.random() - 0.5) * 0.1;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    this.speedY += this.gravity;
+    this.life -= this.decay;
+    this.rotation += this.rotSpeed;
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, this.life);
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rotation);
+    ctx.fillStyle = `hsl(${this.hue}, 100%, 65%)`;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = `hsl(${this.hue}, 100%, 70%)`;
+    if (this.shape === 'circle') {
+      ctx.beginPath();
+      ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      drawStar(ctx, 0, 0, this.size * 0.4, this.size, 5);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function drawStar(ctx, cx, cy, ir, or, pts) {
+  ctx.beginPath();
+  for (let i = 0; i < pts * 2; i++) {
+    const r = i % 2 === 0 ? or : ir;
+    const a = (i * Math.PI) / pts;
+    i === 0 ? ctx.moveTo(cx + r * Math.sin(a), cy - r * Math.cos(a))
+             : ctx.lineTo(cx + r * Math.sin(a), cy - r * Math.cos(a));
+  }
+  ctx.closePath();
+}
+
+function burst(x, y) {
+  for (let i = 0; i < 60; i++) particles.push(new Particle(x, y, true));
+}
+
+function startGlitter() {
+  glitterActive = true;
+  function spawnAmbient() {
+    if (!glitterActive) return;
+    for (let i = 0; i < 3; i++) particles.push(new Particle());
+    setTimeout(spawnAmbient, 120);
+  }
+  spawnAmbient();
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+// Cursor sparkle
+document.addEventListener('mousemove', (e) => {
+  if (!glitterActive) return;
+  if (Math.random() > 0.35) return;
+  const span = document.createElement('div');
+  const size = Math.random() * 10 + 5;
+  const hues = ['#ff6ec7','#ffe066','#9b5de5','#6ec7ff','#fff'];
+  span.className = 'cursor-spark';
+  span.style.cssText = `
+    left:${e.clientX - size/2}px; top:${e.clientY - size/2}px;
+    width:${size}px; height:${size}px;
+    background:${hues[Math.floor(Math.random()*hues.length)]};
+    box-shadow: 0 0 6px ${hues[Math.floor(Math.random()*hues.length)]};
+  `;
+  document.body.appendChild(span);
+  setTimeout(() => span.remove(), 700);
+});
+
+// Click burst
+document.addEventListener('click', (e) => {
+  if (!glitterActive) return;
+  burst(e.clientX, e.clientY);
+});
+
+// ============ PHOTOS ============
+function addPhotos(input) {
+  const files = Array.from(input.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      photos.push(e.target.result);
+      renderPhotos();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function removePhoto(i) {
+  photos.splice(i, 1);
+  renderPhotos();
+}
+
+function renderPhotos() {
+  const grid = document.getElementById('photos-grid');
+  grid.innerHTML = photos.map((src, i) => `
+    <div class="photo-frame photo-slot">
+      <img src="${src}" alt="Our photo">
+      <button class="photo-remove" onclick="removePhoto(${i})">✕</button>
+    </div>
+  `).join('') + `
+    <div class="photo-slot" onclick="document.getElementById('photo-input').click()">
+      <div class="add-icon">➕</div>
+      <div class="add-label">Add a photo</div>
+    </div>
+  `;
+}
+
+// ============ EDIT MODAL ============
+function openModal(type) {
+  currentModal = type;
+  const modal = document.getElementById('edit-modal');
+  const title = document.getElementById('modal-title');
+  const content = document.getElementById('modal-content');
+
+  if (type === 'name') {
+    title.textContent = '✏️ Personalize';
+    content.innerHTML = `
+      <label class="modal-label">Their name / dedication</label>
+      <input class="modal-input" id="m-name" value="${state.name}">
+      <label class="modal-label">Main title (e.g. "Happy Birthday!" or "Congratulations!")</label>
+      <input class="modal-input" id="m-title" value="${state.mainTitle}">
+      <label class="modal-label">Subtitle</label>
+      <input class="modal-input" id="m-sub" value="${state.subtitle}">
+      <label class="modal-label">Banner message</label>
+      <textarea class="modal-textarea" id="m-bday">${state.bdayText}</textarea>
+    `;
+  } else if (type === 'messages') {
+    title.textContent = '💬 Love Notes';
+    content.innerHTML = `
+      <p style="color:#9b89bb;font-size:0.85rem;margin-bottom:14px">One note per line. Start with an emoji then a space then your message.</p>
+      <textarea class="modal-textarea" id="m-msgs" style="min-height:220px">${state.messages.map(m => `${m.icon} ${m.text}`).join('\n')}</textarea>
+    `;
+  } else if (type === 'wish') {
+    title.textContent = '🌟 Final Wish';
+    content.innerHTML = `
+      <textarea class="modal-textarea" id="m-wish" style="min-height:150px">${state.wishText}</textarea>
+    `;
+  }
+
+  modal.classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  currentModal = null;
+}
+
+function saveModal() {
+  if (currentModal === 'name') {
+    state.name = document.getElementById('m-name').value;
+    state.mainTitle = document.getElementById('m-title').value;
+    state.subtitle = document.getElementById('m-sub').value;
+    state.bdayText = document.getElementById('m-bday').value;
+  } else if (currentModal === 'messages') {
+    const lines = document.getElementById('m-msgs').value.split('\n').filter(l => l.trim());
+    state.messages = lines.map(line => {
+      const match = line.match(/^(\S+)\s+(.*)/);
+      return match ? { icon: match[1], text: match[2] } : { icon: '💖', text: line };
+    });
+  } else if (currentModal === 'wish') {
+    state.wishText = document.getElementById('m-wish').value;
+  }
+  applyState();
+  closeModal();
+  burst(window.innerWidth / 2, window.innerHeight / 2);
+}
+</script>
+</body>
+</html>
